@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>GachaTool - Mua hàng</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>body { font-family: 'Rubik', sans-serif; }</style>
+  <style>body { font-family: 'Rubik', sans-serif; background: url('https://i.postimg.cc/XvNGRmbb/wallpapersden-com-ellen-joe-zenless-zone-zero-1920x1259.jpg') no-repeat center center fixed; background-size: cover; color:#fff; }</style>
 </head>
-<body class="bg-[#f7f7f7] text-[#1c1c1c]">
-
+<body>
   <!-- Header -->
-  <header class="bg-[#3d5c42] text-white">
+  <header class="bg-[#161616] text-white">
     <div class="flex justify-between items-center px-6 py-3 text-sm">
       <div class="font-semibold">Chào mừng bạn đến GACHATOOL.COM</div>
       <div id="userStatus" class="space-x-4"></div>
@@ -18,23 +17,23 @@
   </header>
 
   <!-- Navbar -->
-  <nav class="bg-white shadow text-sm">
+  <nav class="shadow text-sm">
     <div class="flex justify-between items-center px-6 py-3">
       <div class="flex space-x-6" id="nav">
-        <a href="#" class="font-medium text-[#1c1c1c]">Trang chủ</a>
-        <a href="#">Sản phẩm</a>
-        <a href="history.html">Lịch sử</a>
-        <a href="#">CTV</a>
-        <a href="#">Affiliate</a>
+        <a href="#" class="font-medium text-white">Trang chủ</a>
+        <a href="#" class="text-white">Sản phẩm</a>
+        <a href="history.html" class="text-white">Lịch sử</a>
+        <a href="#" class="text-white">CTV</a>
+        <a href="#" class="text-white">Affiliate</a>
       </div>
-      <input type="text" placeholder="Tìm sản phẩm..." class="border px-3 py-1 rounded text-sm">
+      <input type="text" placeholder="Tìm sản phẩm..." class="border px-3 py-1 rounded text-sm text-black">
     </div>
   </nav>
 
   <!-- Thông báo -->
-  <div class="bg-white border mx-4 my-4 p-4 rounded shadow">
-    <p class="text-green-700 text-sm font-bold">Chào mừng quay trở lại! Vui lòng kiểm tra đơn hàng nếu đã thanh toán.</p>
-    <p class="text-xs mt-2 text-gray-600">Tham gia Zalo / Telegram để được hỗ trợ nhanh chóng.</p>
+  <div class="bg-[#1c1c1c]/70 border mx-4 my-4 p-4 rounded shadow">
+    <p class="text-green-300 text-sm font-bold">Chào mừng quay trở lại! Vui lòng kiểm tra đơn hàng nếu đã thanh toán.</p>
+    <p class="text-xs mt-2 text-gray-200">Tham gia Zalo / Telegram để được hỗ trợ nhanh chóng.</p>
   </div>
 
   <!-- Nút hành động -->
@@ -49,7 +48,7 @@
   </section>
 
   <!-- Footer -->
-  <footer class="bg-[#3d5c42] text-white text-sm text-center py-4">
+  <footer class="text-sm text-center py-4 bg-[#161616]">
     © 2025 GachaTool Clone – Developed by Shiina
   </footer>
 
@@ -64,12 +63,20 @@
     </div>
   </div>
 
-  <!-- Hiển thị tiền -->
-  <div class="px-6 py-2 text-sm text-right text-gray-700">
-    Số dư: <span id="userBalance" class="font-semibold text-green-700">0</span> đ
-  </div>
+  <button id="toggleMusic">⏸ Tắt nhạc</button>
+  <audio id="bgMusic" autoplay loop>
+    <source src="https://github.com/thangtranne2023/w-azure/raw/refs/heads/main/DONALD%20GOLD%20-%20ADAMN%20%20%5BOFFICIAL%20MV%5D.mp3?raw=true" type="audio/mpeg">
+  </audio>
 
   <script>
+    // MUSIC
+    const music = document.getElementById("bgMusic");
+    const btn = document.getElementById("toggleMusic");
+    let playing = true;
+    window.addEventListener("load", () => { music.play().catch(()=>{ btn.textContent="▶ Bật nhạc"; playing=false; }); });
+    btn.addEventListener("click", ()=> { if(!playing){ music.play(); btn.textContent="⏸ Tắt nhạc"; } else { music.pause(); btn.textContent="▶ Bật nhạc"; } playing=!playing; });
+
+    // LOGIC
     const currentUser = localStorage.getItem("currentUser");
     const loggedIn = localStorage.getItem("loggedIn");
     const userStatus = document.getElementById("userStatus");
@@ -80,80 +87,55 @@
     let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
     const user = accounts.find(u => u.username === currentUser) || {};
 
-    userStatus.innerHTML = `👤 ${currentUser} | ${formatMoney(user.balance || 0)} đ | <a href="#" onclick="logout()" class="underline">Logout</a>`;
-    userBalanceEl.textContent = formatMoney(user.balance || 0);
+    userStatus && (userStatus.innerHTML = `👤 ${currentUser} | ${formatMoney(user.balance || 0)} đ | <a href="#" onclick="logout()" class="underline">Logout</a>`);
 
-    function logout() {
-      localStorage.removeItem("loggedIn");
-      localStorage.removeItem("currentUser");
-      window.location.href = "login.html";
-    }
+    function logout() { localStorage.removeItem("loggedIn"); localStorage.removeItem("currentUser"); window.location.href = "login.html"; }
+    function formatMoney(v){ return v.toLocaleString('vi-VN'); }
 
-    function formatMoney(v) {
-      return v.toLocaleString('vi-VN');
-    }
-
-    // Tạo giao diện sản phẩm từ localStorage
     const products = JSON.parse(localStorage.getItem("products") || "[]");
     const container = document.getElementById("productList");
-
     products.forEach(p => {
       const box = document.createElement("div");
       box.className = "bg-white rounded-lg shadow p-4 text-sm";
+      box.style.background = "rgba(255,255,255,0.06)";
       box.innerHTML = `
-        <div class="font-semibold text-[#1c1c1c]">${p.name}</div>
-        <ul class="my-2 space-y-1 text-green-700">
+        <div class="font-semibold text-white">${p.name}</div>
+        <ul class="my-2 space-y-1 text-green-300">
           <li>✔ Auto update</li>
           <li>✔ Safe mode</li>
           <li>✔ Hỗ trợ nhiều client</li>
         </ul>
         <div class="flex items-center justify-between my-2">
-          <span class="text-xs">Giá</span>
-          <span class="text-orange-500 font-semibold">${formatMoney(p.price)}đ</span>
+          <span class="text-xs text-gray-200">Giá</span>
+          <span class="text-orange-300 font-semibold">${formatMoney(p.price)}đ</span>
         </div>
         <button onclick="openBuyModal('${p.name}', ${p.price})" class="w-full bg-[#5d7c61] text-white py-2 rounded mt-2 hover:bg-[#4a6650]">🛕2 MUA NGAY</button>
       `;
       container.appendChild(box);
     });
 
-    let selectedProduct = null, selectedPrice = 0;
-
-    function openBuyModal(name, price) {
-      selectedProduct = name;
-      selectedPrice = price;
-      document.getElementById("buyModal").classList.remove("hidden");
-      document.getElementById("confirmBtn").onclick = confirmPurchase;
-    }
-
+    let selectedProduct=null, selectedPrice=0;
+    function openBuyModal(name, price){ selectedProduct=name; selectedPrice=price; document.getElementById("buyModal").classList.remove("hidden"); document.getElementById("confirmBtn").onclick = confirmPurchase; }
     function confirmPurchase() {
       const quantity = parseInt(document.getElementById("buyQuantity").value || "1");
       const discount = document.getElementById("discountCode").value.trim();
       let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
       let products = JSON.parse(localStorage.getItem("products") || "[]");
       let history = JSON.parse(localStorage.getItem("history") || "[]");
-
       const product = products.find(p => p.name === selectedProduct);
       const userAcc = accounts.find(a => a.username === currentUser);
       if (!product || !userAcc) return alert("❌ Lỗi sản phẩm hoặc người dùng");
       if (product.quantity < quantity) return alert("❌ Không đủ key");
-
       let total = selectedPrice * quantity;
       if (discount === "GACHA10") total *= 0.9;
-
       if ((userAcc.balance || 0) < total) return alert("❌ Không đủ tiền");
-
-      userAcc.balance -= total;
-      product.quantity -= quantity;
-
+      userAcc.balance -= total; product.quantity -= quantity;
       const keys = product.keys?.splice(0, quantity) || [];
       history.push({ username: currentUser, product: product.name, quantity, total, time: new Date().toLocaleString(), keys });
-
       localStorage.setItem("accounts", JSON.stringify(accounts));
       localStorage.setItem("products", JSON.stringify(products));
       localStorage.setItem("history", JSON.stringify(history));
-
-      alert("✅ Mua thành công!");
-      location.reload();
+      alert("✅ Mua thành công!"); location.reload();
     }
   </script>
 </body>

@@ -5,12 +5,27 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>GachaTool Clone</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>body { font-family: 'Rubik', sans-serif; }</style>
+  <style>
+    body { font-family: 'Rubik', sans-serif;
+      background: url('https://i.postimg.cc/XvNGRmbb/wallpapersden-com-ellen-joe-zenless-zone-zero-1920x1259.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    /* Mờ nền cho các khối nội dung để ảnh nổi nhưng chữ vẫn đọc được */
+    header, nav, footer, .card, .bg-white {
+      background: rgba(0,0,0,0.6) !important;
+      color: #fff !important;
+    }
+    #toggleMusic {
+      position: fixed; bottom: 20px; right: 20px;
+      background: rgba(61,92,66,0.9); color: white; padding: 10px 15px;
+      border-radius: 9999px; font-size: 14px; z-index: 999;
+    }
+  </style>
 </head>
-<body class="bg-[#f7f7f7] text-[#1c1c1c]">
-
+<body>
   <!-- Header -->
-  <header class="bg-[#3d5c42] text-white">
+  <header class="text-white">
     <div class="flex justify-between items-center px-6 py-3 text-sm">
       <div class="font-semibold">Chào mừng bạn đến GACHATOOL.COM</div>
       <div id="userStatus" class="space-x-4"></div>
@@ -18,23 +33,23 @@
   </header>
 
   <!-- Navbar -->
-  <nav class="bg-white shadow text-sm">
+  <nav class="shadow text-sm">
     <div class="flex justify-between items-center px-6 py-3">
       <div class="flex space-x-6" id="nav">
-        <a href="#" class="font-medium text-[#1c1c1c]">Trang chủ</a>
-        <a href="#">Sản phẩm</a>
-        <a href="history.html">Lịch sử</a>
-        <a href="#">CTV</a>
-        <a href="#">Affiliate Program</a>
+        <a href="#" class="font-medium text-white">Trang chủ</a>
+        <a href="#" class="text-white">Sản phẩm</a>
+        <a href="history.html" class="text-white">Lịch sử</a>
+        <a href="#" class="text-white">CTV</a>
+        <a href="#" class="text-white">Affiliate Program</a>
       </div>
-      <input type="text" placeholder="Tìm sản phẩm..." class="border px-3 py-1 rounded text-sm">
+      <input type="text" placeholder="Tìm sản phẩm..." class="border px-3 py-1 rounded text-sm text-black">
     </div>
   </nav>
 
   <!-- Thông báo -->
-  <div class="bg-white border mx-4 my-4 p-4 rounded shadow">
-    <p class="text-green-700 text-sm font-bold">Chào mừng quay trở lại webbee, nhớ kiểm tra đơn!</p>
-    <p class="text-xs mt-2 text-gray-600">Truy cập group Zalo / Telegram để nhận hỗ trợ</p>
+  <div class="card border mx-4 my-4 p-4 rounded shadow">
+    <p class="text-green-300 text-sm font-bold">Chào mừng quay trở lại webbee, nhớ kiểm tra đơn!</p>
+    <p class="text-xs mt-2 text-gray-200">Truy cập group Zalo / Telegram để nhận hỗ trợ</p>
   </div>
 
   <!-- Button bên phải -->
@@ -49,7 +64,7 @@
   </section>
 
   <!-- Footer -->
-  <footer class="bg-[#3d5c42] text-white text-sm text-center py-4">
+  <footer class="text-sm text-center py-4">
     © 2025 GachaTool Clone – Developed by Shiina
   </footer>
 
@@ -57,15 +72,39 @@
   <div id="buyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
     <div class="bg-white text-black p-6 rounded-xl w-full max-w-sm space-y-4">
       <h2 class="text-xl font-semibold">Xác nhận mua</h2>
-      <input type="number" id="buyQuantity" class="w-full p-2 border rounded" placeholder="Số lượng" />
+     <label for="buyQuantity" class="block text-sm mb-1">Số lượng</label>
+<input type="number" id="buyQuantity" class="w-full p-2 border rounded text-black" placeholder="Nhập số lượng..." />
       <input type="text" id="discountCode" class="w-full p-2 border rounded" placeholder="Mã giảm giá (nếu có)" />
       <button id="confirmBtn" class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">Xác nhận mua</button>
       <button onclick="document.getElementById('buyModal').classList.add('hidden')" class="text-sm underline">Hủy</button>
     </div>
   </div>
 
+  <!-- Music controls (global) -->
+  <button id="toggleMusic">⏸ Tắt nhạc</button>
+  <audio id="bgMusic" autoplay loop>
+    <source src="https://github.com/thangtranne2023/w-azure/raw/refs/heads/main/DONALD%20GOLD%20-%20ADAMN%20%20%5BOFFICIAL%20MV%5D.mp3?raw=true" type="audio/mpeg">
+  </audio>
+
   <!-- Script -->
   <script>
+    // MUSIC
+    const music = document.getElementById("bgMusic");
+    const btn = document.getElementById("toggleMusic");
+    let playing = true;
+    window.addEventListener("load", () => {
+      music.play().catch(() => {
+        btn.textContent = "▶ Bật nhạc";
+        playing = false;
+      });
+    });
+    btn.addEventListener("click", () => {
+      if (!playing) { music.play(); btn.textContent = "⏸ Tắt nhạc"; }
+      else { music.pause(); btn.textContent = "▶ Bật nhạc"; }
+      playing = !playing;
+    });
+
+    // APP LOGIC (giữ nguyên)
     const currentUser = localStorage.getItem("currentUser");
     const loggedIn = localStorage.getItem("loggedIn");
     const userStatus = document.getElementById("userStatus");
@@ -120,7 +159,7 @@
       const products = JSON.parse(localStorage.getItem("products") || "[]");
 
       if (products.length === 0) {
-        container.innerHTML = `<p class="text-gray-500 text-sm">Chưa có sản phẩm nào.</p>`;
+        container.innerHTML = `<p class="text-gray-300 text-sm">Chưa có sản phẩm nào.</p>`;
         return;
       }
 
@@ -136,15 +175,15 @@
       products.forEach(p => {
         const realPrice = p.discount && p.discount > 0 ? p.discount : p.price;
         grid.innerHTML += `
-          <div class="bg-white rounded-lg shadow p-4 text-sm">
-            <div class="font-semibold text-[#1c1c1c]">${p.name}</div>
-            <ul class="my-2 space-y-1 text-green-700">
+          <div class="bg-white rounded-lg shadow p-4 text-sm" style="background: rgba(255,255,255,0.06);">
+            <div class="font-semibold text-white">${p.name}</div>
+            <ul class="my-2 space-y-1 text-green-300">
               <li>✔ ${p.desc || "Không có mô tả."}</li>
-              <li>✔ Số lượng còn: <span class="text-black font-semibold">${p.quantity}</span></li>
+              <li>✔ Số lượng còn: <span class="text-white font-semibold">${p.quantity}</span></li>
             </ul>
             <div class="flex items-center justify-between my-2">
-              <span class="text-xs">Giá bán</span>
-              <span class="text-orange-500 font-semibold">${realPrice.toLocaleString()}đ</span>
+              <span class="text-xs text-gray-200">Giá bán</span>
+              <span class="text-orange-300 font-semibold">${realPrice.toLocaleString()}đ</span>
             </div>
             <button onclick="openBuyModal('${p.name}', ${realPrice})"
               class="w-full bg-[#5d7c61] text-white py-2 rounded mt-2 hover:bg-[#4a6650]">
@@ -171,7 +210,7 @@
           const adminBtn = document.createElement("a");
           adminBtn.href = "admin.html";
           adminBtn.textContent = "⚙ Admin Panel";
-          adminBtn.className = "text-[#1c1c1c] hover:underline";
+          adminBtn.className = "text-white hover:underline";
           nav.appendChild(adminBtn);
         }
 

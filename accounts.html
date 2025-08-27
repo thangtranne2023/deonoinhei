@@ -1,205 +1,105 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin Panel</title>
+  <title>Admin - Accounts</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>body { font-family: 'Rubik', sans-serif; }</style>
+  <style>body { font-family: 'Rubik', sans-serif; background: url('https://i.postimg.cc/XvNGRmbb/wallpapersden-com-ellen-joe-zenless-zone-zero-1920x1259.jpg') no-repeat center center fixed; background-size: cover; color:#fff; }</style>
+</head>
+<body class="min-h-screen p-6">
+  <h1 class="text-3xl font-bold text-purple-400 mb-6">🛡️ Quản lý tài khoản</h1>
+
+  <table class="w-full border border-zinc-700 text-left text-sm">
+    <thead class="bg-[#1c1c1c] text-purple-300">
+      <tr>
+        <th class="p-3 border border-zinc-700">#</th>
+        <th class="p-3 border border-zinc-700">Username</th>
+        <th class="p-3 border border-zinc-700">Email</th>
+        <th class="p-3 border border-zinc-700">Trạng thái</th>
+        <th class="p-3 border border-zinc-700">Thao tác</th>
+      </tr>
+    </thead>
+    <tbody id="userList" class="text-gray-300"></tbody>
+  </table>
+
+  <button id="toggleMusic">⏸ Tắt nhạc</button>
+  <audio id="bgMusic" autoplay loop>
+    <source src="https://github.com/thangtranne2023/w-azure/raw/refs/heads/main/DONALD%20GOLD%20-%20ADAMN%20%20%5BOFFICIAL%20MV%5D.mp3?raw=true" type="audio/mpeg">
+  </audio>
+
   <script>
-    const loggedIn = localStorage.getItem("loggedIn");
+    // basic admin guard
     const currentUser = localStorage.getItem("currentUser");
-    if (loggedIn !== "true" || currentUser !== "admin") {
-      alert("Bạn không có quyền truy cập trang này!");
-      window.location.href = "index.html";
-    }
-
-    function addBalance() {
-      const user = document.getElementById("targetUser").value;
-      const amount = parseInt(document.getElementById("amount").value);
-      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
-      const index = accounts.findIndex(acc => acc.username === user);
-      if (index !== -1) {
-        accounts[index].balance = (accounts[index].balance || 0) + amount;
-        localStorage.setItem("accounts", JSON.stringify(accounts));
-        alert("✅ Đã cộng tiền cho " + user);
-        renderAccounts();
-      } else {
-        alert("❌ User không tồn tại");
-      }
-    }
-
-    function addProduct() {
-      const name = document.getElementById("productName").value;
-      const desc = document.getElementById("productDesc").value;
-      const price = parseInt(document.getElementById("productPrice").value);
-      const discount = parseInt(document.getElementById("productDiscount").value);
-      const image = document.getElementById("productImage").value;
-      const quantity = parseInt(document.getElementById("productQuantity").value);
-
-      if (!name || !price || isNaN(quantity)) return alert("Vui lòng điền đủ thông tin!");
-
-      let products = JSON.parse(localStorage.getItem("products") || "[]");
-
-      products.push({
-        name,
-        desc,
-        price,
-        discount,
-        image,
-        quantity
-      });
-
-      localStorage.setItem("products", JSON.stringify(products));
-      alert("✅ Đã thêm sản phẩm!");
-      renderProducts();
-    }
-
-    function deleteProduct(index) {
-      let products = JSON.parse(localStorage.getItem("products") || "[]");
-      if (confirm("Bạn chắc chắn muốn xóa sản phẩm này?")) {
-        products.splice(index, 1);
-        localStorage.setItem("products", JSON.stringify(products));
-        renderProducts();
-      }
-    }
-
-    function renderProducts() {
-      const list = document.getElementById("productList");
-      let products = JSON.parse(localStorage.getItem("products") || "[]");
-      list.innerHTML = "";
-      products.forEach((p, i) => {
-        list.innerHTML += `
-          <div class="bg-zinc-800 p-4 rounded mb-3 flex justify-between items-center">
-            <div>
-              <div class="font-semibold">${p.name}</div>
-              <div class="text-sm text-gray-400">Giá: ${p.price} | KM: ${p.discount} | SL: ${p.quantity}</div>
-            </div>
-            <button onclick="deleteProduct(${i})" class="text-red-500 hover:underline text-sm">Xóa</button>
-          </div>
-        `;
-      });
-    }
-
-    function renderAccounts() {
-      const list = document.getElementById("accountList");
-      const accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
-      list.innerHTML = "";
-
-      accounts.forEach((acc, i) => {
-        const status = acc.locked ? "🔒 Khoá" : "✅ Bình thường";
-        list.innerHTML += `
-          <tr class="border-b border-zinc-700">
-            <td class="p-2">${i + 1}</td>
-            <td class="p-2">${acc.username}</td>
-            <td class="p-2">${acc.email || "-"}</td>
-            <td class="p-2">${acc.balance || 0}</td>
-            <td class="p-2">${status}</td>
-            <td class="p-2 space-x-2">
-              <button onclick="toggleLock('${acc.username}')" class="text-yellow-400 hover:underline text-xs">
-                ${acc.locked ? "Mở khoá" : "Khoá"}
-              </button>
-              <button onclick="resetPassword('${acc.username}')" class="text-red-400 hover:underline text-xs">
-                Đặt lại MK
-              </button>
-            </td>
-          </tr>
-        `;
-      });
-    }
+    const loggedIn = localStorage.getItem("loggedIn");
+    if (loggedIn !== "true" || currentUser !== "admin") { alert("Bạn không có quyền truy cập trang này!"); window.location.href = "index.html"; }
 
     function toggleLock(username) {
       let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
       const index = accounts.findIndex(acc => acc.username === username);
       if (index !== -1) {
+        if (accounts[index].username === "admin") return alert("❌ Không thể khóa tài khoản admin");
         accounts[index].locked = !accounts[index].locked;
         localStorage.setItem("accounts", JSON.stringify(accounts));
-        alert(`🔁 Đã ${accounts[index].locked ? "khoá" : "mở khoá"} tài khoản ${username}`);
+        alert(accounts[index].locked ? `🔒 Đã khóa ${username}` : `🔓 Đã mở khóa ${username}`);
         renderAccounts();
       }
     }
 
-    function resetPassword(username) {
-      const newPass = prompt(`🔐 Nhập mật khẩu mới cho '${username}':`);
+    function changePassword(username) {
+      const newPass = prompt(`Nhập mật khẩu mới cho ${username}:`);
       if (!newPass) return;
       let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
       const index = accounts.findIndex(acc => acc.username === username);
       if (index !== -1) {
         accounts[index].password = newPass;
         localStorage.setItem("accounts", JSON.stringify(accounts));
-        alert("✅ Đặt lại mật khẩu thành công!");
+        alert("✅ Đã cập nhật mật khẩu!");
+        renderAccounts();
       }
     }
 
-    window.onload = () => {
-      renderProducts();
-      renderAccounts();
+    function renderAccounts() {
+      const userList = document.getElementById("userList");
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      if (accounts.length === 0) {
+        userList.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-gray-500">Chưa có tài khoản nào.</td></tr>`;
+        return;
+      }
+      userList.innerHTML = "";
+      accounts.forEach((acc, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td class="p-3 border border-zinc-700">${index + 1}</td>
+          <td class="p-3 border border-zinc-700">${acc.username}</td>
+          <td class="p-3 border border-zinc-700">${acc.email || '—'}</td>
+          <td class="p-3 border border-zinc-700">${acc.locked ? '🔒' : '✅'}</td>
+          <td class="p-3 border border-zinc-700 space-x-2">
+            <button onclick="toggleLock('${acc.username}')" class="text-yellow-400 hover:underline text-sm">🔒 Khóa</button>
+            <button onclick="changePassword('${acc.username}')" class="text-blue-400 hover:underline text-sm">🔁 Đổi MK</button>
+          </td>
+        `;
+        userList.appendChild(row);
+      });
     }
+
+    window.onload = () => {
+      // ensure admin exists
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      if (!accounts.some(a=>a.username==='admin')) {
+        accounts.push({ username: "admin", email: "admin@example.com", password: "admin", balance: 999999 });
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+      }
+      renderAccounts();
+
+      // music autoplay try
+      const music = document.getElementById("bgMusic");
+      const btn = document.getElementById("toggleMusic");
+      music.play().catch(()=>{ btn.textContent="▶ Bật nhạc"; });
+      btn.addEventListener("click", ()=> {
+        if (music.paused) { music.play(); btn.textContent="⏸ Tắt nhạc"; } else { music.pause(); 5btn.textContent="▶ Bật nhạc"; }
+      });
+    };
   </script>
-</head>
-<body class="bg-[#0f0f0f] text-white min-h-screen">
-
-  <header class="bg-[#161616] shadow-md p-4 flex justify-between items-center">
-    <h1 class="text-xl font-bold text-purple-400">ADMIN PANEL</h1>
-    <a href="index.html" class="text-sm text-gray-400 hover:text-white">← Về trang chủ</a>
-  </header>
-
-  <main class="p-6 space-y-10">
-
-    <!-- Thêm sản phẩm -->
-    <section>
-      <h2 class="text-2xl font-semibold mb-4">🛒 Thêm sản phẩm</h2>
-      <div class="bg-[#1c1c1c] p-6 rounded-xl border border-zinc-700 max-w-2xl space-y-4">
-        <input type="text" id="productName" placeholder="Tên sản phẩm" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <textarea id="productDesc" placeholder="Mô tả sản phẩm" class="w-full bg-zinc-800 p-2 rounded text-white"></textarea>
-        <div class="flex space-x-4">
-          <input type="number" id="productPrice" placeholder="Giá gốc" class="flex-1 bg-zinc-800 p-2 rounded text-white" />
-          <input type="number" id="productDiscount" placeholder="Giá KM" class="flex-1 bg-zinc-800 p-2 rounded text-white" />
-        </div>
-        <input type="url" id="productImage" placeholder="Link hình ảnh" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <input type="number" id="productQuantity" placeholder="Số lượng key" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <button onclick="addProduct()" class="mt-2 bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">➕ Thêm sản phẩm</button>
-      </div>
-    </section>
-
-    <!-- Danh sách sản phẩm -->
-    <section>
-      <h2 class="text-xl font-semibold mb-3">📦 Danh sách sản phẩm</h2>
-      <div id="productList" class="max-w-2xl"></div>
-    </section>
-
-    <!-- Thêm tiền -->
-    <hr class="border-zinc-700 my-6" />
-    <section>
-      <h2 class="text-2xl font-semibold mb-4">💰 Thêm tiền cho user</h2>
-      <div class="bg-[#1c1c1c] p-4 rounded-xl border border-zinc-700 max-w-lg space-y-3">
-        <input type="text" id="targetUser" placeholder="Tên người dùng" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <input type="number" id="amount" placeholder="Số tiền cần cộng" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <button onclick="addBalance()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700">➕ Thêm tiền</button>
-      </div>
-    </section>
-
-    <!-- Quản lý tài khoản -->
-    <hr class="border-zinc-700 my-6" />
-    <section>
-      <h2 class="text-2xl font-semibold mb-4">👥 Quản lý tài khoản</h2>
-      <div class="bg-[#1c1c1c] p-4 rounded-xl border border-zinc-700 max-w-4xl overflow-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead class="text-purple-300 border-b border-zinc-700">
-            <tr>
-              <th class="p-2">#</th>
-              <th class="p-2">Username</th>
-              <th class="p-2">Email</th>
-              <th class="p-2">Số dư</th>
-              <th class="p-2">Trạng thái</th>
-              <th class="p-2">Hành động</th>
-            </tr>
-          </thead>
-          <tbody id="accountList" class="text-gray-300"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
 </body>
 </html>

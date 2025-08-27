@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Admin Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>body { font-family: 'Rubik', sans-serif; }</style>
+  <style>body { font-family: 'Rubik', sans-serif; background: url('https://i.postimg.cc/XvNGRmbb/wallpapersden-com-ellen-joe-zenless-zone-zero-1920x1259.jpg') no-repeat center center fixed; background-size: cover; color:#fff; }</style>
   <script>
     const loggedIn = localStorage.getItem("loggedIn");
     const currentUser = localStorage.getItem("currentUser");
@@ -13,7 +13,78 @@
       alert("Bạn không có quyền truy cập trang này!");
       window.location.href = "index.html";
     }
+    // Các function addBalance, addProduct, deleteProduct, renderProducts, renderAccounts, toggleLock, resetPassword giữ nguyên
+  </script>
+</head>
+<body class="min-h-screen">
+  <header class="bg-[#161616] shadow-md p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-purple-400">ADMIN PANEL</h1>
+    <a href="index.html" class="text-sm text-gray-300 hover:text-white">← Về trang chủ</a>
+  </header>
 
+  <main class="p-6 space-y-10">
+    <!-- Thêm sản phẩm -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">🛒 Thêm sản phẩm</h2>
+      <div class="bg-[#1c1c1c] p-6 rounded-xl border border-zinc-700 max-w-2xl space-y-4">
+        <input type="text" id="productName" placeholder="Tên sản phẩm" class="w-full bg-zinc-800 p-2 rounded text-white" />
+        <textarea id="productDesc" placeholder="Mô tả sản phẩm" class="w-full bg-zinc-800 p-2 rounded text-white"></textarea>
+        <div class="flex space-x-4">
+          <input type="number" id="productPrice" placeholder="Giá gốc" class="flex-1 bg-zinc-800 p-2 rounded text-white" />
+          <input type="number" id="productDiscount" placeholder="Giá KM" class="flex-1 bg-zinc-800 p-2 rounded text-white" />
+        </div>
+        <input type="url" id="productImage" placeholder="Link hình ảnh" class="w-full bg-zinc-800 p-2 rounded text-white" />
+        <input type="number" id="productQuantity" placeholder="Số lượng key" class="w-full bg-zinc-800 p-2 rounded text-white" />
+        <button onclick="addProduct()" class="mt-2 bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">➕ Thêm sản phẩm</button>
+      </div>
+    </section>
+
+    <!-- Danh sách sản phẩm -->
+    <section>
+      <h2 class="text-xl font-semibold mb-3">📦 Danh sách sản phẩm</h2>
+      <div id="productList" class="max-w-2xl"></div>
+    </section>
+
+    <!-- Thêm tiền -->
+    <hr class="border-zinc-700 my-6" />
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">💰 Thêm tiền cho user</h2>
+      <div class="bg-[#1c1c1c] p-4 rounded-xl border border-zinc-700 max-w-lg space-y-3">
+        <input type="text" id="targetUser" placeholder="Tên người dùng" class="w-full bg-zinc-800 p-2 rounded text-white" />
+        <input type="number" id="amount" placeholder="Số tiền cần cộng" class="w-full bg-zinc-800 p-2 rounded text-white" />
+        <button onclick="addBalance()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700">➕ Thêm tiền</button>
+      </div>
+    </section>
+
+    <!-- Quản lý tài khoản -->
+    <hr class="border-zinc-700 my-6" />
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">👥 Quản lý tài khoản</h2>
+      <div class="bg-[#1c1c1c] p-4 rounded-xl border border-zinc-700 max-w-4xl overflow-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="text-purple-300 border-b border-zinc-700">
+            <tr>
+              <th class="p-2">#</th>
+              <th class="p-2">Username</th>
+              <th class="p-2">Email</th>
+              <th class="p-2">Số dư</th>
+              <th class="p-2">Trạng thái</th>
+              <th class="p-2">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="accountList" class="text-gray-300"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <button id="toggleMusic">⏸ Tắt nhạc</button>
+  <audio id="bgMusic" autoplay loop>
+    <source src="https://github.com/thangtranne2023/w-azure/raw/refs/heads/main/DONALD%20GOLD%20-%20ADAMN%20%20%5BOFFICIAL%20MV%5D.mp3?raw=true" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // admin functions (same as trước) - copy/paste từ file admin gốc
     function addBalance() {
       const user = document.getElementById("targetUser").value;
       const amount = parseInt(document.getElementById("amount").value);
@@ -134,72 +205,16 @@
     window.onload = () => {
       renderProducts();
       renderAccounts();
-    }
+      // MUSIC autoplay attempt
+      const musicBtn = document.getElementById("toggleMusic");
+      music.play().catch(()=>{ musicBtn.textContent="▶ Bật nhạc"; });
+    };
+
+    // MUSIC toggle
+    document.getElementById("toggleMusic").addEventListener("click", ()=> {
+      if (music.paused) { music.play(); document.getElementById("toggleMusic").textContent="⏸ Tắt nhạc"; }
+      else { music.pause(); document.getElementById("toggleMusic").textContent="▶ Bật nhạc"; }
+    });
   </script>
-</head>
-<body class="bg-[#0f0f0f] text-white min-h-screen">
-
-  <header class="bg-[#161616] shadow-md p-4 flex justify-between items-center">
-    <h1 class="text-xl font-bold text-purple-400">ADMIN PANEL</h1>
-    <a href="index.html" class="text-sm text-gray-400 hover:text-white">← Về trang chủ</a>
-  </header>
-
-  <main class="p-6 space-y-10">
-
-    <!-- Thêm sản phẩm -->
-    <section>
-      <h2 class="text-2xl font-semibold mb-4">🛒 Thêm sản phẩm</h2>
-      <div class="bg-[#1c1c1c] p-6 rounded-xl border border-zinc-700 max-w-2xl space-y-4">
-        <input type="text" id="productName" placeholder="Tên sản phẩm" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <textarea id="productDesc" placeholder="Mô tả sản phẩm" class="w-full bg-zinc-800 p-2 rounded text-white"></textarea>
-        <div class="flex space-x-4">
-          <input type="number" id="productPrice" placeholder="Giá gốc" class="flex-1 bg-zinc-800 p-2 rounded text-white" />
-          <input type="number" id="productDiscount" placeholder="Giá KM" class="flex-1 bg-zinc-800 p-2 rounded text-white" />
-        </div>
-        <input type="url" id="productImage" placeholder="Link hình ảnh" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <input type="number" id="productQuantity" placeholder="Số lượng key" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <button onclick="addProduct()" class="mt-2 bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">➕ Thêm sản phẩm</button>
-      </div>
-    </section>
-
-    <!-- Danh sách sản phẩm -->
-    <section>
-      <h2 class="text-xl font-semibold mb-3">📦 Danh sách sản phẩm</h2>
-      <div id="productList" class="max-w-2xl"></div>
-    </section>
-
-    <!-- Thêm tiền -->
-    <hr class="border-zinc-700 my-6" />
-    <section>
-      <h2 class="text-2xl font-semibold mb-4">💰 Thêm tiền cho user</h2>
-      <div class="bg-[#1c1c1c] p-4 rounded-xl border border-zinc-700 max-w-lg space-y-3">
-        <input type="text" id="targetUser" placeholder="Tên người dùng" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <input type="number" id="amount" placeholder="Số tiền cần cộng" class="w-full bg-zinc-800 p-2 rounded text-white" />
-        <button onclick="addBalance()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700">➕ Thêm tiền</button>
-      </div>
-    </section>
-
-    <!-- Quản lý tài khoản -->
-    <hr class="border-zinc-700 my-6" />
-    <section>
-      <h2 class="text-2xl font-semibold mb-4">👥 Quản lý tài khoản</h2>
-      <div class="bg-[#1c1c1c] p-4 rounded-xl border border-zinc-700 max-w-4xl overflow-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead class="text-purple-300 border-b border-zinc-700">
-            <tr>
-              <th class="p-2">#</th>
-              <th class="p-2">Username</th>
-              <th class="p-2">Email</th>
-              <th class="p-2">Số dư</th>
-              <th class="p-2">Trạng thái</th>
-              <th class="p-2">Hành động</th>
-            </tr>
-          </thead>
-          <tbody id="accountList" class="text-gray-300"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
 </body>
 </html>

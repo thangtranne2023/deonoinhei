@@ -5,33 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đăng Nhập</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>body { font-family: 'Rubik', sans-serif; }</style>
+  <style>body { font-family: 'Rubik', sans-serif; background: url('https://i.postimg.cc/XvNGRmbb/wallpapersden-com-ellen-joe-zenless-zone-zero-1920x1259.jpg') no-repeat center center fixed; background-size: cover; color:#fff; }</style>
 </head>
-<body class="bg-[#0f0f0f] text-white flex items-center justify-center h-screen">
-  <div class="bg-[#1c1c1c] p-8 rounded-xl border border-zinc-700 w-full max-w-md">
+<body class="flex items-center justify-center h-screen">
+  <div class="bg-[#1c1c1c]/80 backdrop-blur-xl p-8 rounded-xl border border-zinc-700 w-full max-w-md">
     <h1 class="text-2xl font-bold mb-6 text-center text-purple-400">Đăng Nhập</h1>
     <form onsubmit="handleLogin(event)">
       <input type="text" id="username" placeholder="Tên đăng nhập" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
       <input type="password" id="password" placeholder="Mật khẩu" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
       <button type="submit" class="w-full bg-purple-600 py-2 rounded hover:bg-purple-700">Đăng Nhập</button>
     </form>
-    <p class="mt-4 text-center text-sm text-gray-400">
+    <p class="mt-4 text-center text-sm text-gray-300">
       Chưa có tài khoản? <a href="register.html" class="text-purple-400 hover:underline">Đăng ký</a>
     </p>
   </div>
 
+  <button id="toggleMusic">⏸ Tắt nhạc</button>
+  <audio id="bgMusic" autoplay loop>
+    <source src="https://github.com/thangtranne2023/w-azure/raw/refs/heads/main/DONALD%20GOLD%20-%20ADAMN%20%20%5BOFFICIAL%20MV%5D.mp3?raw=true" type="audio/mpeg">
+  </audio>
+
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
-
-      // Tạo tài khoản admin mặc định nếu chưa có
+      // Tạo admin nếu chưa có
       if (!accounts.some(acc => acc.username === "admin")) {
-        accounts.push({
-          username: "admin",
-          email: "admin@example.com",
-          password: "admin",
-          balance: 999999
-        });
+        accounts.push({ username: "admin", email: "admin@example.com", password: "admin", balance: 999999 });
         localStorage.setItem("accounts", JSON.stringify(accounts));
       }
     });
@@ -59,8 +58,21 @@
 
       localStorage.setItem("loggedIn", "true");
       localStorage.setItem("currentUser", match.username);
-      window.location.href = match.username === "admin" ? "index.html" : "index.html"
+      window.location.href = "index.html";
     }
+
+    // MUSIC
+    const music = document.getElementById("bgMusic");
+    const btn = document.getElementById("toggleMusic");
+    let playing = true;
+    window.addEventListener("load", () => {
+      music.play().catch(()=>{ btn.textContent="▶ Bật nhạc"; playing=false; });
+    });
+    btn.addEventListener("click", ()=> {
+      if (!playing) { music.play(); btn.textContent="⏸ Tắt nhạc"; }
+      else { music.pause(); btn.textContent="▶ Bật nhạc"; }
+      playing = !playing;
+    });
   </script>
 </body>
 </html>
