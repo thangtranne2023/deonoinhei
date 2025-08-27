@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý tài khoản</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: 'Rubik', sans-serif; }</style>
+
+  <script>
+    const currentUser = localStorage.getItem("currentUser");
+    const loggedIn = localStorage.getItem("loggedIn");
+
+    if (loggedIn !== "true" || currentUser !== "admin") {
+      alert("Bạn không có quyền truy cập trang này!");
+      window.location.href = "index.html";
+    }
+
+    function toggleLock(username) {
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      const index = accounts.findIndex(acc => acc.username === username);
+      if (index !== -1) {
+        if (accounts[index].username === "admin") return alert("❌ Không thể khóa tài khoản admin");
+        accounts[index].locked = !accounts[index].locked;
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+        alert(accounts[index].locked ? `🔒 Đã khóa ${username}` : `🔓 Đã mở khóa ${username}`);
+        renderAccounts();
+      }
+    }
+
+    function changePassword(username) {
+      const newPass = prompt(`Nhập mật khẩu mới cho ${username}:`);
+      if (!newPass) return;
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      const index = accounts.findIndex(acc => acc.username === username);
+      if (index !== -1) {
+        accounts[index].password = newPass;
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+        alert("✅ Đã cập nhật mật khẩu!");
+      }
+    }
+
+    function renderAccounts() {
+      const userList = document.getElementById("userList");
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+
+      if (accounts.length === 0) {
+        userList.innerHTML = `
+          <tr><td colspan="5" class="text-center p-4 text-gray-500">Chưa có tài khoản nào.</td></tr>`;
+        return;
+      }
+
+      userList.innerHTML = "";
+      accounts.forEach((acc, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td class="p-3 border border-zinc-700">${index + 1}</td>
+          <td class="p-3 border border-zinc-700">${acc.username}</td>
+          <td class="p-3 border border-zinc-700">${acc.email || '—'}</td>
+          <td class="p-3 border border-zinc-700">${acc.locked ? '🔒' : '✅'}</td>
+          <td class="p-3 border border-zinc-700 space-x-2">
+            <button onclick="toggleLock('${acc.username}')" class="text-yellow-400 hover:underline text-sm">🔒 Khóa</button>
+            <button onclick="changePassword('${acc.username}')" class="text-blue-400 hover:underline text-sm">🔁 Đổi MK</button>
+          </td>
+        `;
+        userList.appendChild(row);
+      });
+    }
+
+    window.onload = renderAccounts;
+  </script>
+</head>
+<body class="bg-[#0f0f0f] text-white min-h-screen p-6">
+  <h1 class="text-3xl font-bold text-purple-400 mb-6">🛡️ Quản lý tài khoản</h1>
+
+  <table class="w-full border border-zinc-700 text-left text-sm">
+    <thead class="bg-[#1c1c1c] text-purple-300">
+      <tr>
+        <th class="p-3 border border-zinc-700">#</th>
+        <th class="p-3 border border-zinc-700">Username</th>
+        <th class="p-3 border border-zinc-700">Email</th>
+        <th class="p-3 border border-zinc-700">Trạng thái</th>
+        <th class="p-3 border border-zinc-700">Thao tác</th>
+      </tr>
+    </thead>
+    <tbody id="userList" class="text-gray-300"></tbody>
+  </table>
+</body>
+</html>

@@ -1,0 +1,57 @@
+update register 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Đăng Ký</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: 'Rubik', sans-serif; }</style>
+</head>
+<body class="bg-[#0f0f0f] text-white flex items-center justify-center h-screen">
+  <div class="bg-[#1c1c1c] p-8 rounded-xl border border-zinc-700 w-full max-w-md">
+    <h1 class="text-2xl font-bold mb-6 text-center text-purple-400">Tạo Tài Khoản</h1>
+    <form onsubmit="return handleRegister(event)">
+      <input type="text" placeholder="Tên đăng nhập" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
+      <input type="email" placeholder="Email" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
+      <input type="password" placeholder="Mật khẩu" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
+      <button type="submit" class="w-full bg-purple-600 py-2 rounded hover:bg-purple-700">Đăng Ký</button>
+    </form>
+    <p class="mt-4 text-center text-sm text-gray-400">Đã có tài khoản? <a href="login.html" class="text-purple-400 hover:underline">Đăng nhập</a></p>
+  </div>
+  <script>
+    function handleRegister(e) {
+      e.preventDefault();
+      const inputs = e.target.querySelectorAll("input");
+      const username = inputs[0].value.trim();
+      const email = inputs[1].value.trim();
+      const password = inputs[2].value;
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      const exists = accounts.some(acc => acc.username === username || acc.email === email);
+      if (exists) {
+        alert("Tài khoản hoặc email đã được sử dụng.");
+        return;
+      }
+      accounts.push({ username, email, password });
+      localStorage.setItem("accounts", JSON.stringify(accounts));
+      alert("Đăng ký thành công!");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>
+<script>
+  // Tạo tài khoản mặc định nếu chưa có
+  let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+  const hasAdmin = accounts.some(acc => acc.username === "admin");
+
+  if (!hasAdmin) {
+    accounts.push({
+      username: "admin",
+      email: "admin@example.com",
+      password: "admin"
+    });
+    localStorage.setItem("accounts", JSON.stringify(accounts));
+    console.log("✅ Đã tạo tài khoản mặc định: admin / admin");
+  }
+</script>

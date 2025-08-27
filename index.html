@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GachaTool Clone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: 'Rubik', sans-serif; }</style>
+</head>
+<body class="bg-[#f7f7f7] text-[#1c1c1c]">
+
+  <!-- Header -->
+  <header class="bg-[#3d5c42] text-white">
+    <div class="flex justify-between items-center px-6 py-3 text-sm">
+      <div class="font-semibold">Chào mừng bạn đến GACHATOOL.COM</div>
+      <div id="userStatus" class="space-x-4"></div>
+    </div>
+  </header>
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow text-sm">
+    <div class="flex justify-between items-center px-6 py-3">
+      <div class="flex space-x-6" id="nav">
+        <a href="#" class="font-medium text-[#1c1c1c]">Trang chủ</a>
+        <a href="#">Sản phẩm</a>
+        <a href="history.html">Lịch sử</a>
+        <a href="#">CTV</a>
+        <a href="#">Affiliate Program</a>
+      </div>
+      <input type="text" placeholder="Tìm sản phẩm..." class="border px-3 py-1 rounded text-sm">
+    </div>
+  </nav>
+
+  <!-- Thông báo -->
+  <div class="bg-white border mx-4 my-4 p-4 rounded shadow">
+    <p class="text-green-700 text-sm font-bold">Chào mừng quay trở lại webbee, nhớ kiểm tra đơn!</p>
+    <p class="text-xs mt-2 text-gray-600">Truy cập group Zalo / Telegram để nhận hỗ trợ</p>
+  </div>
+
+  <!-- Button bên phải -->
+  <div class="flex justify-end gap-2 px-6 mb-4">
+    <button class="bg-blue-600 text-white px-4 py-2 rounded">🔍 Kiểm tra đơn</button>
+    <button class="bg-red-500 text-white px-4 py-2 rounded">🛒 Quản lý đơn hàng</button>
+  </div>
+
+  <!-- Product Section -->
+  <section class="px-6 pb-10">
+    <div id="productSection" class="space-y-4"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#3d5c42] text-white text-sm text-center py-4">
+    © 2025 GachaTool Clone – Developed by Shiina
+  </footer>
+
+  <!-- Modal -->
+  <div id="buyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white text-black p-6 rounded-xl w-full max-w-sm space-y-4">
+      <h2 class="text-xl font-semibold">Xác nhận mua</h2>
+      <input type="number" id="buyQuantity" class="w-full p-2 border rounded" placeholder="Số lượng" />
+      <input type="text" id="discountCode" class="w-full p-2 border rounded" placeholder="Mã giảm giá (nếu có)" />
+      <button id="confirmBtn" class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">Xác nhận mua</button>
+      <button onclick="document.getElementById('buyModal').classList.add('hidden')" class="text-sm underline">Hủy</button>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    const currentUser = localStorage.getItem("currentUser");
+    const loggedIn = localStorage.getItem("loggedIn");
+    const userStatus = document.getElementById("userStatus");
+
+    function logout() {
+      localStorage.removeItem("loggedIn");
+      localStorage.removeItem("currentUser");
+      location.href = "login.html";
+    }
+
+    function openBuyModal(productName, price) {
+      document.getElementById("buyModal").classList.remove("hidden");
+      document.getElementById("confirmBtn").onclick = () => confirmPurchase(productName, price);
+    }
+
+    function confirmPurchase(productName, price) {
+      const quantity = parseInt(document.getElementById("buyQuantity").value || "1");
+      const discount = document.getElementById("discountCode").value.trim();
+      const user = localStorage.getItem("currentUser");
+
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      let products = JSON.parse(localStorage.getItem("products") || "[]");
+      let history = JSON.parse(localStorage.getItem("history") || "[]");
+
+      const product = products.find(p => p.name === productName);
+      const userAcc = accounts.find(a => a.username === user);
+
+      if (!product || !userAcc) return alert("❌ Lỗi sản phẩm hoặc người dùng");
+      if (product.quantity < quantity) return alert("❌ Không đủ key");
+
+      let total = price * quantity;
+      if (discount === "GACHA10") total *= 0.9;
+      total = Math.round(total);
+
+      if ((userAcc.balance || 0) < total) return alert("❌ Không đủ tiền");
+
+      userAcc.balance -= total;
+      product.quantity -= quantity;
+      history.push({ username: user, product: product.name, quantity, total, time: new Date().toLocaleString() });
+
+      localStorage.setItem("accounts", JSON.stringify(accounts));
+      localStorage.setItem("products", JSON.stringify(products));
+      localStorage.setItem("history", JSON.stringify(history));
+
+      alert("✅ Mua thành công!");
+      document.getElementById("buyModal").classList.add("hidden");
+      location.reload();
+    }
+
+    function renderProductSection() {
+      const container = document.getElementById("productSection");
+      const products = JSON.parse(localStorage.getItem("products") || "[]");
+
+      if (products.length === 0) {
+        container.innerHTML = `<p class="text-gray-500 text-sm">Chưa có sản phẩm nào.</p>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bg-[#5d7c61] text-white font-semibold px-4 py-2 rounded mb-4 inline-block">
+          SẢN PHẨM HIỆN CÓ
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="productGrid"></div>
+      `;
+
+      const grid = document.getElementById("productGrid");
+
+      products.forEach(p => {
+        const realPrice = p.discount && p.discount > 0 ? p.discount : p.price;
+        grid.innerHTML += `
+          <div class="bg-white rounded-lg shadow p-4 text-sm">
+            <div class="font-semibold text-[#1c1c1c]">${p.name}</div>
+            <ul class="my-2 space-y-1 text-green-700">
+              <li>✔ ${p.desc || "Không có mô tả."}</li>
+              <li>✔ Số lượng còn: <span class="text-black font-semibold">${p.quantity}</span></li>
+            </ul>
+            <div class="flex items-center justify-between my-2">
+              <span class="text-xs">Giá bán</span>
+              <span class="text-orange-500 font-semibold">${realPrice.toLocaleString()}đ</span>
+            </div>
+            <button onclick="openBuyModal('${p.name}', ${realPrice})"
+              class="w-full bg-[#5d7c61] text-white py-2 rounded mt-2 hover:bg-[#4a6650]">
+              🛒 MUA NGAY
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    window.onload = () => {
+      if (loggedIn !== "true") {
+        window.location.href = "login.html";
+      } else {
+        const accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+        const user = accounts.find(acc => acc.username === currentUser);
+        const balance = user?.balance || 0;
+        const balanceFormatted = new Intl.NumberFormat('vi-VN').format(balance);
+
+        userStatus.innerHTML = `👤 ${currentUser} | 💰 ${balanceFormatted} VND | <a href="#" onclick="logout()" class="underline">Logout</a>`;
+
+        if (currentUser === "admin") {
+          const nav = document.getElementById("nav");
+          const adminBtn = document.createElement("a");
+          adminBtn.href = "admin.html";
+          adminBtn.textContent = "⚙ Admin Panel";
+          adminBtn.className = "text-[#1c1c1c] hover:underline";
+          nav.appendChild(adminBtn);
+        }
+
+        renderProductSection();
+      }
+    };
+  </script>
+</body>
+</html>

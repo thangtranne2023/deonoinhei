@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch sử mua hàng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: 'Rubik', sans-serif; }</style>
+</head>
+<body class="bg-[#f7f7f7] text-[#1c1c1c] min-h-screen">
+
+  <header class="bg-[#3d5c42] text-white px-6 py-3 text-sm flex justify-between items-center">
+    <div class="font-semibold">Lịch sử mua hàng</div>
+    <a href="index.html" class="underline">← Trang chủ</a>
+  </header>
+
+  <main class="p-6">
+    <div id="historyContainer" class="space-y-4"></div>
+  </main>
+
+  <script>
+    const currentUser = localStorage.getItem("currentUser");
+    const loggedIn = localStorage.getItem("loggedIn");
+    if (loggedIn !== "true") location.href = "login.html";
+
+    const history = JSON.parse(localStorage.getItem("history") || "[]");
+    const keyClaims = JSON.parse(localStorage.getItem("userKeys") || "{}"); // lưu key đã nhận
+
+    const container = document.getElementById("historyContainer");
+
+    const userHistory = history.filter(h => h.username === currentUser && h.username !== "admin");
+
+    if (userHistory.length === 0) {
+      container.innerHTML = `<p class="text-gray-600 text-sm">Không có đơn hàng nào.</p>`;
+    } else {
+      userHistory.forEach((item, index) => {
+        const claimId = `${item.username}_${item.time}_${item.product}`;
+        const hasClaimed = keyClaims[claimId];
+
+        let keyHTML = "";
+        if (hasClaimed) {
+          keyHTML = hasClaimed.map(k => `<li class="text-green-700 font-mono text-sm">${k}</li>`).join("");
+        } else {
+          keyHTML = `<button onclick="claimKey('${claimId}', '${item.product}', ${item.quantity})" class="text-blue-600 underline text-sm">Lấy key</button>`;
+        }
+
+        container.innerHTML += `
+          <div class="bg-white rounded-xl shadow p-4">
+            <div class="text-sm mb-2">
+              <span class="font-semibold text-[#1c1c1c]">${item.product}</span> • 
+              <span>${item.quantity} key</span> • 
+              <span>${item.total.toLocaleString()} đ</span> • 
+              <span class="text-gray-500">${item.time}</span>
+            </div>
+            <ul class="space-y-1" id="keys_${claimId}">${keyHTML}</ul>
+          </div>
+        `;
+      });
+    }
+
+    function claimKey(claimId, product, quantity) {
+      const keystore = JSON.parse(localStorage.getItem("keystore") || "{}");
+      const keyList = (keystore[product] || []).splice(0, quantity);
+      if (keyList.length === 0) {
+        alert("❌ Không còn key cho sản phẩm này!");
+        return;
+      }
+
+      // Cập nhật kho key
+      keystore[product] = keystore[product].slice(quantity);
+      localStorage.setItem("keystore", JSON.stringify(keystore));
+
+      // Lưu lại key đã nhận
+      const claimed = JSON.parse(localStorage.getItem("userKeys") || "{}");
+      claimed[claimId] = keyList;
+      localStorage.setItem("userKeys", JSON.stringify(claimed));
+
+      // Cập nhật HTML
+      const target = document.getElementById("keys_" + claimId);
+      target.innerHTML = keyList.map(k => `<li class="text-green-700 font-mono text-sm">${k}</li>`).join("");
+    }
+  </script>
+</body>
+</html>

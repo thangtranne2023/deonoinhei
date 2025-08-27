@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng Nhập</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: 'Rubik', sans-serif; }</style>
+</head>
+<body class="bg-[#0f0f0f] text-white flex items-center justify-center h-screen">
+  <div class="bg-[#1c1c1c] p-8 rounded-xl border border-zinc-700 w-full max-w-md">
+    <h1 class="text-2xl font-bold mb-6 text-center text-purple-400">Đăng Nhập</h1>
+    <form onsubmit="handleLogin(event)">
+      <input type="text" id="username" placeholder="Tên đăng nhập" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
+      <input type="password" id="password" placeholder="Mật khẩu" class="w-full mb-4 p-2 rounded bg-zinc-800 text-white" required />
+      <button type="submit" class="w-full bg-purple-600 py-2 rounded hover:bg-purple-700">Đăng Nhập</button>
+    </form>
+    <p class="mt-4 text-center text-sm text-gray-400">
+      Chưa có tài khoản? <a href="register.html" class="text-purple-400 hover:underline">Đăng ký</a>
+    </p>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+
+      // Tạo tài khoản admin mặc định nếu chưa có
+      if (!accounts.some(acc => acc.username === "admin")) {
+        accounts.push({
+          username: "admin",
+          email: "admin@example.com",
+          password: "admin",
+          balance: 999999
+        });
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+      }
+    });
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      let accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+
+      let match = accounts.find(acc => acc.username === user && acc.password === pass);
+
+      if (!match) {
+        const alreadyExists = accounts.some(acc => acc.username === user);
+        if (!alreadyExists) {
+          accounts.push({ username: user, password: pass });
+          localStorage.setItem("accounts", JSON.stringify(accounts));
+          alert("✅ Tài khoản mới đã được tạo!");
+          match = { username: user, password: pass };
+        } else {
+          alert("❌ Sai mật khẩu hoặc tài khoản đã tồn tại");
+          return;
+        }
+      }
+
+      localStorage.setItem("loggedIn", "true");
+      localStorage.setItem("currentUser", match.username);
+      window.location.href = match.username === "admin" ? "index.html" : "index.html"
+    }
+  </script>
+</body>
+</html>
